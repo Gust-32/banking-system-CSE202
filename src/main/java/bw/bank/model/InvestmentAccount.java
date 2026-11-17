@@ -1,0 +1,19 @@
+package bw.bank.model;
+
+public class InvestmentAccount extends Account implements InterestBearing {
+    public InvestmentAccount(Customer c, String branch, double open) {
+        super(c, branch, validate(open));
+    }
+    private static double validate(double open) {
+        if (open < 500) throw new IllegalArgumentException("Minimum opening deposit is BWP500");
+        return open;
+    }
+
+    @Override public void withdraw(double amt) {
+        if (amt <= 0 || amt > balance) throw new IllegalArgumentException("Invalid amount");
+        balance -= amt;
+    }
+    @Override public double getInterestRate() { return 0.05; }
+    @Override public void payInterest() { balance += balance * getInterestRate(); }
+    @Override public String getAccountType() { return "INVESTMENT"; }
+}
