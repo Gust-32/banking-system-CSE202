@@ -7,11 +7,19 @@ public abstract class Account {
     private final String branch;
     private final Customer owner;
 
-    protected Account(Customer owner, String branch, double openingDeposit) {
+        protected Account(Customer owner, String branch, double openingDeposit) {
+        this(owner, branch, openingDeposit, "ACC" + (++counter));
+    }
+
+    protected Account(Customer owner, String branch, double balance, String accountNumber) {
         this.owner = owner;
         this.branch = branch;
-        this.accountNumber = "ACC" + (++counter);
-        this.balance = openingDeposit;
+        this.balance = balance;
+        this.accountNumber = accountNumber;
+    }
+
+    public static void syncCounter(int highest) {
+        if (highest > counter) counter = highest;
     }
 
     public void deposit(double amt) {

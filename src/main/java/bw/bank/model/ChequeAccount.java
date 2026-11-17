@@ -13,6 +13,13 @@ public class ChequeAccount extends Account {
         this.employerAddress = employerAddress;
     }
 
+        public ChequeAccount(Customer c, String branch, double balance, String accountNumber,
+                         String employer, String employerAddress) {
+        super(c, branch, balance, accountNumber);
+        this.employer = employer;
+        this.employerAddress = employerAddress;
+    }
+
     @Override public void withdraw(double amt) {
         if (amt <= 0 || amt > balance) throw new IllegalArgumentException("Invalid amount");
         balance -= amt;

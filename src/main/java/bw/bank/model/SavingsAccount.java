@@ -5,6 +5,10 @@ public class SavingsAccount extends Account implements InterestBearing {
         super(c, branch, open);
     }
 
+        public SavingsAccount(Customer c, String branch, double balance, String accountNumber) {
+        super(c, branch, balance, accountNumber);
+    }
+
     @Override public void withdraw(double amt) {
         throw new UnsupportedOperationException("Savings accounts do not allow withdrawals");
     }

@@ -4,6 +4,10 @@ public class InvestmentAccount extends Account implements InterestBearing {
     public InvestmentAccount(Customer c, String branch, double open) {
         super(c, branch, validate(open));
     }
+    public InvestmentAccount(Customer c, String branch, double balance, String accountNumber) {
+        super(c, branch, balance, accountNumber);
+    }
+
     private static double validate(double open) {
         if (open < 500) throw new IllegalArgumentException("Minimum opening deposit is BWP500");
         return open;
