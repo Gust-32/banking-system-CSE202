@@ -1,18 +1,9 @@
 package bw.bank.controller;
 
+import bw.bank.dao.*;
+import bw.bank.model.*;
 import java.sql.SQLException;
 import java.util.List;
-
-import bw.bank.dao.AccountDAO;
-import bw.bank.dao.DatabaseConnection;
-import bw.bank.dao.TransactionDAO;
-import bw.bank.model.Account;
-import bw.bank.model.ChequeAccount;
-import bw.bank.model.Customer;
-import bw.bank.model.InterestBearing;
-import bw.bank.model.InvestmentAccount;
-import bw.bank.model.SavingsAccount;
-import bw.bank.model.Transaction;
 
 public class AccountController {
     private final AccountDAO accountDAO = new AccountDAO();
@@ -27,44 +18,59 @@ public class AccountController {
 
     public Account open(Customer c, String type, double deposit,
                         String employer, String employerAddress) throws SQLException {
+        if (deposit < 0) throw new IllegalArgumentException("Opening deposit cannot be negative");
         Account a = switch (type) {
             case "SAVINGS"    -> new SavingsAccount(c, BRANCH, deposit);
             case "INVESTMENT" -> new InvestmentAccount(c, BRANCH, deposit);
             case "CHEQUE"     -> new ChequeAccount(c, BRANCH, deposit, employer, employerAddress);
             default -> throw new IllegalArgumentException("Unknown account type");
         };
-        c.addAccount(a);              // only after the account passed its checks
-        accountDAO.save(a);
-        if (deposit > 0) transactionDAO.save(new Transaction(a.getAccountNumber(), "DEPOSIT", deposit));
+        Transaction opening = deposit > 0
+                ? new Transaction(a.getAccountNumber(), "DEPOSIT", deposit, a.getBalance()) : null;
+        // account and its opening transaction are saved together or not at all
+        DatabaseConnection.inTransaction(con -> {
+            accountDAO.save(con, a);
+            if (opening != null) transactionDAO.save(con, opening);
+        });
+        c.addAccount(a);              // only after the account passed its checks and was saved
         return a;
     }
 
     public void deposit(Account a, double amount) throws SQLException {
         a.deposit(amount);
-        accountDAO.updateBalance(a.getAccountNumber(), a.getBalance());
-        transactionDAO.save(new Transaction(a.getAccountNumber(), "DEPOSIT", amount));
+        record(a, "DEPOSIT", amount);
     }
 
     public void withdraw(Account a, double amount) throws SQLException {
-        a.withdraw(amount);
-        accountDAO.updateBalance(a.getAccountNumber(), a.getBalance());
-        transactionDAO.save(new Transaction(a.getAccountNumber(), "WITHDRAWAL", amount));
+        if (!(a instanceof Withdrawable w))
+            throw new UnsupportedOperationException("This account type does not allow withdrawals");
+        w.withdraw(amount);
+        record(a, "WITHDRAWAL", amount);
     }
 
     // monthly interest on every interest-bearing account the customer holds
     public void payInterest(Customer c) throws SQLException {
         for (Account a : c.getAccounts()) {
             if (a instanceof InterestBearing ib) {
-                double before = a.getBalance();
-                ib.payInterest();
-                accountDAO.updateBalance(a.getAccountNumber(), a.getBalance());
-                transactionDAO.save(new Transaction(a.getAccountNumber(), "INTEREST",
-                        a.getBalance() - before));
+                double interest = Math.round(ib.calculateMonthlyInterest() * 100) / 100.0;
+                if (interest > 0) {
+                    a.deposit(interest);
+                    record(a, "INTEREST", interest);
+                }
             }
         }
     }
 
     public List<Transaction> history(Account a) throws SQLException {
         return transactionDAO.findByAccount(a.getAccountNumber());
+    }
+
+    // balance and transaction record are saved together or not at all
+    private void record(Account a, String type, double amount) throws SQLException {
+        Transaction t = new Transaction(a.getAccountNumber(), type, amount, a.getBalance());
+        DatabaseConnection.inTransaction(con -> {
+            accountDAO.updateBalance(con, a.getAccountNumber(), a.getBalance());
+            transactionDAO.save(con, t);
+        });
     }
 }

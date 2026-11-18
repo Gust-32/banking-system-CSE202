@@ -8,8 +8,24 @@ import java.sql.Statement;
 public class DatabaseConnection {
     private static final String URL = "jdbc:sqlite:bank.db";
 
+    public interface Work { void run(Connection con) throws SQLException; }
+
     public static Connection get() throws SQLException {
         return DriverManager.getConnection(URL);
+    }
+
+    // runs several statements as one unit: all are saved, or none are
+    public static void inTransaction(Work work) throws SQLException {
+        try (Connection con = get()) {
+            con.setAutoCommit(false);
+            try {
+                work.run(con);
+                con.commit();
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
+        }
     }
 
     public static void init() {
@@ -19,6 +35,13 @@ public class DatabaseConnection {
                 first_name  TEXT NOT NULL,
                 surname     TEXT NOT NULL,
                 address     TEXT)""";
+        String users = """
+            CREATE TABLE IF NOT EXISTS users (
+                username      TEXT PRIMARY KEY,
+                role          TEXT NOT NULL,
+                customer_id   TEXT REFERENCES customers(customer_id),
+                salt          TEXT NOT NULL,
+                password_hash TEXT NOT NULL)""";
         String accounts = """
             CREATE TABLE IF NOT EXISTS accounts (
                 account_number   TEXT PRIMARY KEY,
@@ -34,9 +57,11 @@ public class DatabaseConnection {
                 account_number TEXT NOT NULL REFERENCES accounts(account_number),
                 type           TEXT NOT NULL,
                 amount         REAL NOT NULL,
+                balance_after  REAL NOT NULL,
                 date           TEXT NOT NULL)""";
         try (Connection c = get(); Statement s = c.createStatement()) {
             s.execute(customers);
+            s.execute(users);
             s.execute(accounts);
             s.execute(transactions);
         } catch (SQLException e) {

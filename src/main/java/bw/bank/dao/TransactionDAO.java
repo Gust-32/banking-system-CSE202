@@ -1,27 +1,28 @@
 package bw.bank.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import bw.bank.model.Transaction;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import bw.bank.model.Transaction;
-
 public class TransactionDAO {
 
-    public void save(Transaction t) throws SQLException {
-        String sql = "INSERT INTO transactions (account_number, type, amount, date) VALUES (?,?,?,?)";
-        try (Connection con = DatabaseConnection.get();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+    public void save(Connection con, Transaction t) throws SQLException {
+        String sql = "INSERT INTO transactions (account_number, type, amount, balance_after, date) "
+                   + "VALUES (?,?,?,?,?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, t.getAccountNumber());
             ps.setString(2, t.getType());
             ps.setDouble(3, t.getAmount());
-            ps.setString(4, t.getDate().toString());
+            ps.setDouble(4, t.getBalanceAfter());
+            ps.setString(5, t.getDate().toString());
             ps.executeUpdate();
         }
+    }
+
+    public void save(Transaction t) throws SQLException {
+        try (Connection con = DatabaseConnection.get()) { save(con, t); }
     }
 
     public List<Transaction> findByAccount(String accountNumber) throws SQLException {
@@ -33,7 +34,8 @@ public class TransactionDAO {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(new Transaction(rs.getString("account_number"), rs.getString("type"),
-                        rs.getDouble("amount"), LocalDateTime.parse(rs.getString("date"))));
+                        rs.getDouble("amount"), rs.getDouble("balance_after"),
+                        LocalDateTime.parse(rs.getString("date"))));
             }
         }
         return list;

@@ -1,21 +1,19 @@
 package bw.bank.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import bw.bank.model.Customer;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-
-import bw.bank.model.Customer;
 
 public class CustomerDAO {
 
     public void save(Customer c) throws SQLException {
+        try (Connection con = DatabaseConnection.get()) { save(con, c); }
+    }
+
+    public void save(Connection con, Customer c) throws SQLException {
         String sql = "INSERT INTO customers VALUES (?,?,?,?)";
-        try (Connection con = DatabaseConnection.get();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, c.getCustomerId());
             ps.setString(2, c.getFirstName());
             ps.setString(3, c.getSurname());

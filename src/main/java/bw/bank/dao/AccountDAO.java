@@ -1,26 +1,19 @@
 package bw.bank.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Types;
+import bw.bank.model.*;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-
-import bw.bank.model.Account;
-import bw.bank.model.ChequeAccount;
-import bw.bank.model.Customer;
-import bw.bank.model.InvestmentAccount;
-import bw.bank.model.SavingsAccount;
 
 public class AccountDAO {
 
     public void save(Account a) throws SQLException {
+        try (Connection con = DatabaseConnection.get()) { save(con, a); }
+    }
+
+    public void save(Connection con, Account a) throws SQLException {
         String sql = "INSERT INTO accounts VALUES (?,?,?,?,?,?,?)";
-        try (Connection con = DatabaseConnection.get();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, a.getAccountNumber());
             ps.setString(2, a.getOwner().getCustomerId());
             ps.setString(3, a.getAccountType());
@@ -49,14 +42,17 @@ public class AccountDAO {
         return list;
     }
 
-    public void updateBalance(String accountNumber, double balance) throws SQLException {
+    public void updateBalance(Connection con, String accountNumber, double balance) throws SQLException {
         String sql = "UPDATE accounts SET balance = ? WHERE account_number = ?";
-        try (Connection con = DatabaseConnection.get();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDouble(1, balance);
             ps.setString(2, accountNumber);
             ps.executeUpdate();
         }
+    }
+
+    public void updateBalance(String accountNumber, double balance) throws SQLException {
+        try (Connection con = DatabaseConnection.get()) { updateBalance(con, accountNumber, balance); }
     }
 
     public void delete(String accountNumber) throws SQLException {
