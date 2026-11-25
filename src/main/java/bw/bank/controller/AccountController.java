@@ -61,6 +61,12 @@ public class AccountController {
         }
     }
 
+    public double totalBalance(Customer c) {
+        double sum = 0;
+        for (Account a : c.getAccounts()) sum += a.getBalance();
+        return sum;
+    }
+
     public List<Transaction> history(Account a) throws SQLException {
         return transactionDAO.findByAccount(a.getAccountNumber());
     }

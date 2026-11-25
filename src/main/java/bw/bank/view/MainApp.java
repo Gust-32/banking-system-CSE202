@@ -3,11 +3,10 @@ package bw.bank.view;
 import bw.bank.controller.AccountController;
 import bw.bank.controller.CustomerController;
 import bw.bank.controller.LoginController;
+import bw.bank.controller.SampleDataLoader;
 import bw.bank.model.Customer;
 import bw.bank.model.UserCredentials;
 import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.ScrollPane;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
@@ -18,13 +17,14 @@ public class MainApp extends Application {
         this.stage = stage;
         new AccountController().start();   // creates the database tables
         new LoginController().start();     // creates the default teller login
+        new SampleDataLoader().seedIfNeeded();   // adds the 10 sample customers the first time only
         showLogin();
         stage.show();
     }
 
     private void showLogin() {
-        stage.setTitle("Banking System - Login");
-        stage.setScene(new Scene(new LoginView(this::onLogin), 340, 230));
+        stage.setTitle(Theme.BANK_NAME + " - Login");
+        stage.setScene(Theme.scene(new LoginView(this::onLogin), 460, 540));
     }
 
     private void onLogin(UserCredentials user) {
@@ -37,16 +37,16 @@ public class MainApp extends Application {
     }
 
     private void showCustomerScreen() {
-        stage.setTitle("Banking System - Teller");
-        stage.setScene(new Scene(new CustomerView(c -> showAccountScreen(c, true), this::showLogin), 380, 520));
+        stage.setTitle(Theme.BANK_NAME + " - Teller");
+        stage.setScene(Theme.scene(Theme.scroll(
+                new CustomerView(c -> showAccountScreen(c, true), this::showLogin)), 500, 760));
     }
 
     private void showAccountScreen(Customer c, boolean teller) {
-        stage.setTitle("Banking System - " + c.getFirstName() + " " + c.getSurname());
+        stage.setTitle(Theme.BANK_NAME + " - " + c.getFirstName() + " " + c.getSurname());
         Runnable back = teller ? this::showCustomerScreen : this::showLogin;
-        ScrollPane scroll = new ScrollPane(new AccountView(c, teller, back));
-        scroll.setFitToWidth(true);
-        stage.setScene(new Scene(scroll, 480, teller ? 760 : 560));
+        stage.setScene(Theme.scene(Theme.scroll(new AccountView(c, teller, back)),
+                560, teller ? 860 : 780));
     }
 
     public static void main(String[] args) { launch(args); }

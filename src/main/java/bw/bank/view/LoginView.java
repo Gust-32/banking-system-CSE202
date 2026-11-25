@@ -14,22 +14,35 @@ public class LoginView extends VBox {
     private final Label message = new Label();
 
     public LoginView(Consumer<UserCredentials> onLogin) {
-        setSpacing(8);
-        setPadding(new Insets(20));
-        username.setPromptText("Username");
-        password.setPromptText("Password");
+        getStyleClass().add("app-bg");
+        username.setPromptText("Enter your username");
+        password.setPromptText("Enter your password");
 
-        Button login = new Button("Log in");
+        Button login = Theme.button("Log in", "btn-primary");
+        login.setMaxWidth(Double.MAX_VALUE);
         login.setDefaultButton(true);
         login.setOnAction(e -> {
             try {
                 onLogin.accept(controller.login(username.getText(), password.getText()));
             } catch (Exception ex) {
-                message.setText(ex.getMessage());
+                Theme.say(message, ex.getMessage(), false);
                 password.clear();
             }
         });
 
-        getChildren().addAll(new Label("Bank login"), username, password, login, message);
+        VBox card = Theme.card("Sign in to your account",
+                Theme.labeled("USERNAME", username),
+                Theme.labeled("PASSWORD", password),
+                login, message);
+
+        Label note = new Label("New customer? Visit any " + Theme.BANK_NAME
+                + " branch and a teller will set up your account and login.");
+        note.getStyleClass().add("note");
+        note.setWrapText(true);
+
+        VBox body = new VBox(14, card, note);
+        body.setPadding(new Insets(20));
+        getChildren().addAll(
+                Theme.header("Welcome to the bank!", "Please sign in to continue."), body);
     }
 }

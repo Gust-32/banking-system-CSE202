@@ -6,12 +6,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseConnection {
-    private static final String URL = "jdbc:sqlite:bank.db";
+    // the database file is bank.db unless the "bank.db" system property says otherwise (tests use their own file)
+    private static String url() { return "jdbc:sqlite:" + System.getProperty("bank.db", "bank.db"); }
 
     public interface Work { void run(Connection con) throws SQLException; }
 
     public static Connection get() throws SQLException {
-        return DriverManager.getConnection(URL);
+        return DriverManager.getConnection(url());
     }
 
     // runs several statements as one unit: all are saved, or none are

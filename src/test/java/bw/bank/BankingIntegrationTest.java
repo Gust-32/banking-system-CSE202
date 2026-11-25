@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BankingIntegrationTest {
 
+    // use a separate database file so the demo data in bank.db is never touched
+    static { System.setProperty("bank.db", "target/test-bank.db"); }
+
     @Test
     void fullFlow() throws Exception {
         AccountController ac = new AccountController();

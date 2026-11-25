@@ -1,0 +1,105 @@
+/* Pula Trust Bank - look and feel for all screens */
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1E2A38;
+}
+.app-bg { -fx-background-color: #F3F6FA; }
+.page-scroll { -fx-background-color: #F3F6FA; -fx-background: #F3F6FA; -fx-padding: 0; }
+.page-scroll > .viewport { -fx-background-color: #F3F6FA; }
+
+/* header banner */
+.header {
+    -fx-background-color: linear-gradient(to right, #0B2342, #1F5FA8);
+    -fx-padding: 20 24 18 24;
+}
+.bank-name { -fx-text-fill: white; -fx-font-size: 26px; -fx-font-weight: bold; }
+.bank-tag { -fx-text-fill: #E8B23A; -fx-font-size: 10px; -fx-font-weight: bold; }
+.welcome { -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; }
+.welcome-sub { -fx-text-fill: #C9DAF2; -fx-font-size: 12px; }
+.header-line { -fx-background-color: #E8B23A; -fx-min-height: 3; -fx-pref-height: 3; -fx-max-height: 3; }
+
+/* cards */
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(11, 35, 66, 0.12), 10, 0, 0, 2);
+}
+.card-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0B2342; }
+.field-label { -fx-text-fill: #55657A; -fx-font-size: 11px; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #7A8797; -fx-font-size: 11px; }
+.note { -fx-text-fill: #7A8797; -fx-font-size: 11px; }
+
+/* inputs */
+.text-field, .password-field {
+    -fx-background-color: #FBFCFE;
+    -fx-background-radius: 6;
+    -fx-border-color: #C9D3E0;
+    -fx-border-radius: 6;
+    -fx-padding: 8 10;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #1F5FA8;
+    -fx-background-color: white;
+}
+.choice-box {
+    -fx-background-color: #FBFCFE;
+    -fx-background-radius: 6;
+    -fx-border-color: #C9D3E0;
+    -fx-border-radius: 6;
+    -fx-padding: 4 8;
+}
+
+/* buttons */
+.btn { -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 9 20; -fx-cursor: hand; }
+.btn-primary { -fx-background-color: #1F5FA8; -fx-text-fill: white; }
+.btn-primary:hover { -fx-background-color: #174C8A; }
+.btn-deposit { -fx-background-color: #1E8E5A; -fx-text-fill: white; }
+.btn-deposit:hover { -fx-background-color: #187548; }
+.btn-withdraw { -fx-background-color: #C8472F; -fx-text-fill: white; }
+.btn-withdraw:hover { -fx-background-color: #A93A26; }
+.btn-interest { -fx-background-color: #E8B23A; -fx-text-fill: #3B2A00; }
+.btn-interest:hover { -fx-background-color: #D49F27; }
+.btn-ghost { -fx-background-color: transparent; -fx-text-fill: #1F5FA8; -fx-border-color: #1F5FA8; -fx-border-radius: 6; }
+.btn-ghost:hover { -fx-background-color: #E6EFFB; }
+
+/* status messages */
+.msg-ok { -fx-text-fill: #1E8E5A; -fx-font-weight: bold; }
+.msg-error { -fx-text-fill: #C0392B; -fx-font-weight: bold; }
+
+/* total balance card */
+.total-card {
+    -fx-background-color: linear-gradient(to right, #0B2342, #1F5FA8);
+    -fx-background-radius: 10;
+    -fx-padding: 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(11, 35, 66, 0.25), 10, 0, 0, 3);
+}
+.total-label { -fx-text-fill: #C9DAF2; -fx-font-size: 11px; -fx-font-weight: bold; }
+.total-amount { -fx-text-fill: #F5C95A; -fx-font-size: 28px; -fx-font-weight: bold; }
+
+/* lists */
+.list-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #E1E7F0;
+    -fx-border-radius: 8;
+    -fx-padding: 2;
+}
+.list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-text-fill: #1E2A38; }
+.list-cell:odd { -fx-background-color: transparent; }
+.list-cell:filled:hover { -fx-background-color: #EEF4FC; }
+.list-cell:filled:selected { -fx-background-color: #DCE9FA; -fx-text-fill: #1E2A38; }
+.acc-number { -fx-font-weight: bold; -fx-text-fill: #0B2342; }
+.acc-balance { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #0B2342; }
+
+/* account type badges */
+.badge { -fx-text-fill: white; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 3 10; -fx-min-width: 104; -fx-pref-width: 104; -fx-alignment: center; }
+.badge-savings { -fx-background-color: #1B998B; }
+.badge-investment { -fx-background-color: #7B4FD0; }
+.badge-cheque { -fx-background-color: #D98E04; }
+
+/* transaction rows */
+.tx-deposit { -fx-text-fill: #1E8E5A; -fx-font-weight: bold; }
+.tx-withdrawal { -fx-text-fill: #C8472F; -fx-font-weight: bold; }
+.tx-interest { -fx-text-fill: #B07F00; -fx-font-weight: bold; }
